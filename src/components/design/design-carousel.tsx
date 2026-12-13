@@ -88,7 +88,7 @@ type Layout = {
 
 function computeLayout(items: Creation[], w: number, h: number): Layout {
   // Haut (consigne) et bas (légende) restent libres : l'anneau n'y passe jamais.
-  const reserve = Math.min(380, h * 0.42);
+  const reserve = Math.min(300, h * 0.36);
   const cardHeight = clamp(Math.min(h - reserve, w * 0.74), 200, 620);
   const gap = cardHeight * 0.14;
   const widths = items.map((i) => (cardHeight * i.width) / i.height);
@@ -104,18 +104,6 @@ function computeLayout(items: Creation[], w: number, h: number): Layout {
     (c) => ((c - centers[0]) / radius) * (180 / Math.PI),
   );
   return { cardHeight, widths, radius, angles };
-}
-
-/** Angle de l'anneau selon l'avancement du défilement (0→1), avec un léger palier sur chaque visuel. */
-function ringAngleAt(progress: number, angles: number[]) {
-  const last = angles.length - 1;
-  if (last <= 0) return 0;
-  const pos = clamp(progress, 0, 1) * last;
-  const i = Math.min(Math.floor(pos), last - 1);
-  const f = pos - i;
-  // Léger ralentissement sur chaque visuel, sans jamais s'arrêter net (pas de zone morte).
-  const eased = 0.55 * f + 0.45 * (f * f * (3 - 2 * f));
-  return -(angles[i] + (angles[i + 1] - angles[i]) * eased);
 }
 
 /* ──────────────────────────────────────────────────────────────── */
@@ -227,15 +215,13 @@ function Ring3D({ onOpen }: { onOpen: (index: number) => void }) {
     layoutRef.current = layout;
   }, [layout]);
 
-  /* Défilement → rotation. Le défilement de la page est l'unique source de vérité :
-     glisser, flèches et boutons ne font que déplacer la page. */
+  /* Défilement → légère rotation, sans jamais épingler ni retenir la page :
+     le cadre traverse l'écran normalement et l'anneau tourne d'environ 140° pendant ce temps. */
   const { scrollYProgress } = useScroll({
     target: trackRef,
-    offset: ["start start", "end end"],
+    offset: ["start end", "end start"],
   });
-  const rawRotation = useTransform(scrollYProgress, (p) =>
-    layoutRef.current ? ringAngleAt(p, layoutRef.current.angles) : 0,
-  );
+  const rawRotation = useTransform(scrollYProgress, (p) => (0.5 - p) * 140);
   /* Tours libres (glisser, flèches, clavier, pavé tactile) : s'ajoutent au défilement.
      L'anneau est cyclique, donc on peut tourner sans fin, de 11/11 vers 01/11 et inversement.
      Le défilement de la page, lui, n'est jamais retenu. */
@@ -417,8 +403,7 @@ function Ring3D({ onOpen }: { onOpen: (index: number) => void }) {
   return (
     <div
       ref={trackRef}
-      className="relative mt-16 md:mt-24"
-      style={{ height: `${100 + n * 26}svh` }}
+      className="mx-auto mt-14 max-w-[1500px] px-5 md:mt-20 md:px-10"
     >
       <div
         ref={stageRef}
@@ -431,7 +416,7 @@ function Ring3D({ onOpen }: { onOpen: (index: number) => void }) {
         onPointerCancel={endDrag}
         onPointerLeave={onPointerLeave}
         onKeyDown={onKeyDown}
-        className={`sticky top-0 h-svh select-none overflow-hidden ${
+        className={`relative h-[min(76svh,44rem)] min-h-[30rem] select-none overflow-hidden rounded-[6px] border border-line bg-ink-2/40 ${
           grabbing ? "cursor-grabbing" : "cursor-grab"
         }`}
         style={{ touchAction: "pan-y" }}
@@ -487,7 +472,7 @@ function Ring3D({ onOpen }: { onOpen: (index: number) => void }) {
         ) : null}
 
         {/* Légende du visuel au premier plan */}
-        <div className="pointer-events-none absolute bottom-7 left-5 z-10 max-w-[min(calc(100vw-10rem),26rem)] md:bottom-10 md:left-10">
+        <div className="pointer-events-none absolute bottom-5 left-5 z-10 max-w-[min(calc(100vw-12rem),26rem)] md:bottom-7 md:left-8">
           <AnimatePresence mode="wait">
             <motion.div
               key={active}
@@ -513,7 +498,7 @@ function Ring3D({ onOpen }: { onOpen: (index: number) => void }) {
         </div>
 
         {/* Commandes : précédent / suivant (clavier, souris, doigt) */}
-        <div className="absolute bottom-7 right-5 z-10 flex items-center gap-3 md:bottom-10 md:right-10">
+        <div className="absolute bottom-5 right-5 z-10 flex items-center gap-3 md:bottom-7 md:right-8">
           <button
             type="button"
             onClick={() => goTo(active - 1)}
@@ -533,7 +518,7 @@ function Ring3D({ onOpen }: { onOpen: (index: number) => void }) {
         </div>
 
         {/* Repères de progression + consigne */}
-        <div className="pointer-events-none absolute inset-x-0 top-[5.25rem] z-10 flex flex-col items-center gap-2.5 px-5 text-center md:top-[5.5rem]">
+        <div className="pointer-events-none absolute inset-x-0 top-5 z-10 flex flex-col items-center gap-2.5 px-5 text-center md:top-6">
           <div aria-hidden="true" className="flex items-center gap-1.5">
             {creations.map((c, i) => (
               <span
