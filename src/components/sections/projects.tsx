@@ -13,6 +13,7 @@ import { projects } from "@/data/site";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { ProjectVisual } from "@/components/ui/project-visual";
+import { DesignCarousel } from "@/components/design/design-carousel";
 import type { Project } from "@/data/types";
 
 /**
@@ -20,7 +21,13 @@ import type { Project } from "@/data/types";
  * Au clavier, le lien affiche un état de focus visible ; le survol n'est donc
  * jamais la seule façon de comprendre l'action.
  */
-function ProjectCard({ project, priority }: { project: Project; priority: boolean }) {
+function ProjectCard({
+  project,
+  priority,
+}: {
+  project: Project;
+  priority: boolean;
+}) {
   const [hovered, setHovered] = useState(false);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -129,9 +136,9 @@ export function Projects() {
     <section
       id="projets"
       aria-labelledby="projets-titre"
-      className="px-5 py-28 md:px-10 md:py-44"
+      className="py-28 md:py-44"
     >
-      <div className="mx-auto max-w-[1500px]">
+      <div className="mx-auto max-w-[1500px] px-5 md:px-10">
         <SectionHeading
           index="03"
           label="Projets"
@@ -150,6 +157,9 @@ export function Projects() {
           ))}
         </div>
       </div>
+
+      {/* Créations en design graphique : carrousel 3D pleine largeur */}
+      <DesignCarousel />
     </section>
   );
 }

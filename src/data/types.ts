@@ -61,3 +61,16 @@ export type SocialLink = {
   /** true tant que l'URL réelle n'a pas été renseignée */
   placeholder?: boolean;
 };
+
+/** Une création de design graphique (affiche, visuel, kakémono…). */
+export type Creation = {
+  slug: string;
+  title: string;
+  /** Courte légende, tirée de ce que montre le visuel */
+  caption: string;
+  /** Chemin dans /public/design/ */
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+};

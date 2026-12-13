@@ -10,8 +10,9 @@ npm run build && npm start
 ```
 
 ## Modifier le contenu
-Tout est dans `src/data/site.ts` : identité, compétences, expériences (ajouter `period` pour afficher une date), projets, contact, LinkedIn (`socials`).
+Tout est dans `src/data/site.ts` : identité, compétences, expériences (ajouter `period` pour afficher une date), projets, contact, liens de contact (`socials`).
 Ajouter un projet = dupliquer un objet de `projects` ; la page `/projets/<slug>` est générée automatiquement.
+Créations graphiques (carrousel 3D) : déposer l'image dans `public/design/`, une version allégée (1400 px max) dans `public/design/card/` (même nom de fichier), puis ajouter un objet dans `creations`.
 Captures d'écran : les placer dans `public/projects/<slug>/` puis les déclarer dans `images`.
 
 ## Formulaire de contact

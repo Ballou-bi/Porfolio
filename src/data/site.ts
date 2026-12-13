@@ -7,6 +7,7 @@
  * ─────────────────────────────────────────────────────────────
  */
 import type {
+  Creation,
   Experience,
   NavItem,
   Project,
@@ -253,8 +254,7 @@ export const contact = {
 
 export const socials: SocialLink[] = [
   { label: "GitHub", href: "https://github.com/Ballou-bi" },
-  // À compléter : renseigner l'URL du profil LinkedIn puis retirer `placeholder`.
-  { label: "LinkedIn", href: "", placeholder: true },
+  // Pour ajouter LinkedIn plus tard : { label: "LinkedIn", href: "https://www.linkedin.com/in/…" }
 ];
 
 export const marquee = [
@@ -265,4 +265,120 @@ export const marquee = [
   "Prisma",
   "Figma",
   "UI/UX Design",
+];
+
+export const design = {
+  index: "03.2",
+  label: "Design graphique",
+  title: "Créations graphiques",
+  text: "Affiches, visuels et kakémonos : une sélection de mes créations en design graphique.",
+  hint: "Défilez, glissez ou utilisez les flèches · cliquez sur un visuel pour zoomer",
+  hintMobile: "Défilez ou glissez · touchez un visuel pour zoomer",
+} as const;
+
+/**
+ * Pour ajouter une création : déposer l'image dans /public/design/ puis ajouter un objet ci-dessous.
+ * Le carrousel 3D et la visionneuse (zoom) la prennent en compte automatiquement.
+ * Les légendes décrivent uniquement ce qui est visible sur le visuel.
+ */
+export const creations: Creation[] = [
+  {
+    slug: "air-max-95",
+    title: "Air Max 95",
+    caption: "Visuel publicitaire · Marasse Shop",
+    src: "/design/marc-arthur-2.webp",
+    width: 3200,
+    height: 3200,
+    alt: "Visuel publicitaire d'une sneaker Nike Air Max 95 en suspension dans un ciel bleu au-dessus d'herbes hautes, avec le logo Marasse Shop et un slogan sur le confort et la qualité.",
+  },
+  {
+    slug: "fete-des-meres",
+    title: "Fête des mères",
+    caption: "Affiche · SCOM START-UP",
+    src: "/design/fete-des-meres.webp",
+    width: 746,
+    height: 941,
+    alt: "Affiche de fête des mères : une mère souriante portant son bébé, de grands cœurs 3D roses sur un ciel violet, et un message de bonne fête à toutes les mamans.",
+  },
+  {
+    slug: "maillots-clubs",
+    title: "Maillot Clubs",
+    caption: "Affiche · Marasse Shop",
+    src: "/design/maillot.webp",
+    width: 2255,
+    height: 3200,
+    alt: "Affiche « Maillot Clubs » présentant quatre maillots de football de clubs, avec deux versions disponibles, supporter et pro, et leurs prix.",
+  },
+  {
+    slug: "tabaski",
+    title: "Tabaski",
+    caption: "Visuel de fête · SCOM START-UP",
+    src: "/design/tabski.webp",
+    width: 1080,
+    height: 1080,
+    alt: "Visuel de bonne fête de Tabaski : un bélier doré devant une mosquée, sur fond vert, avec le logo et les coordonnées de SCOM START-UP.",
+  },
+  {
+    slug: "detente",
+    title: "Détente",
+    caption: "Affiche d'événement · Ramsie Night Club",
+    src: "/design/ramsie-detente.webp",
+    width: 1080,
+    height: 1350,
+    alt: "Affiche de soirée « Détente » au Ramsie Night Club, avec deux femmes sur un fond de lumières violettes et roses, la date et le lieu de l'événement.",
+  },
+  {
+    slug: "novasend-kakemono-1",
+    title: "Novasend",
+    caption: "Kakémono · 1",
+    src: "/design/novasend-kakemono-3.webp",
+    width: 1280,
+    height: 3200,
+    alt: "Kakémono Novasend sur fond vert clair : l'application de transfert d'argent présentée sur un téléphone, trois étapes pour envoyer de l'argent et les boutons de téléchargement.",
+  },
+  {
+    slug: "joho-parfums",
+    title: "Joho Parfums",
+    caption: "Affiche promotionnelle · parfums",
+    src: "/design/pour-ma-sorciere.webp",
+    width: 3200,
+    height: 3200,
+    alt: "Visuel promotionnel pour Joho Parfums : deux flacons de parfum entourés de pétales de roses, de papillons et de rubans rouges, avec une pastille promo.",
+  },
+  {
+    slug: "fl-structures",
+    title: "FL Structures",
+    caption: "Visuel de services · architecture",
+    src: "/design/services.webp",
+    width: 3200,
+    height: 3200,
+    alt: "Visuel « Nos services » de FL Structures : une maison moderne avec piscine, et la liste des services hébergement, vente de meubles, appartement meublé et architecture d'intérieur.",
+  },
+  {
+    slug: "sneakers-marasse",
+    title: "Marasse Shop",
+    caption: "Affiche · sneakers",
+    src: "/design/marc-2.webp",
+    width: 3200,
+    height: 3200,
+    alt: "Affiche Marasse Shop avec une sneaker Nike en gros plan, quatre photos de chaussures et la liste des catégories : sneakers, skate shoes, tennis et running.",
+  },
+  {
+    slug: "faire-part-mariage",
+    title: "Faire-part de mariage",
+    caption: "Invitation · mariage traditionnel",
+    src: "/design/resultat-analyse.webp",
+    width: 781,
+    height: 1098,
+    alt: "Faire-part d'un mariage traditionnel : un couple et ses proches en tenues et pagnes traditionnels dorés, avec le programme de la cérémonie sur un fond crème.",
+  },
+  {
+    slug: "novasend-kakemono-2",
+    title: "Novasend",
+    caption: "Kakémono · 2",
+    src: "/design/novasend-kakemono-4.webp",
+    width: 1280,
+    height: 3200,
+    alt: "Kakémono Novasend : une jeune femme souriante regardant son téléphone, et les services recevoir, collecter et encaisser des paiements sans limites.",
+  },
 ];
