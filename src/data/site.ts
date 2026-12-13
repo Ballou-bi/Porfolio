@@ -218,15 +218,18 @@ export const projects: Project[] = [
       architecture: [
         {
           layer: "Présentation",
-          detail: "Interface Next.js et TypeScript, avec des espaces propres à chaque rôle.",
+          detail:
+            "Interface Next.js et TypeScript, avec des espaces propres à chaque rôle.",
         },
         {
           layer: "Authentification",
-          detail: "Clerk gère les comptes ; les droits sont appliqués par rôle (RBAC).",
+          detail:
+            "Clerk gère les comptes ; les droits sont appliqués par rôle (RBAC).",
         },
         {
           layer: "Logique & API",
-          detail: "Routes API Next.js qui orchestrent les déclarations, les documents et la vérification.",
+          detail:
+            "Routes API Next.js qui orchestrent les déclarations, les documents et la vérification.",
         },
         {
           layer: "Données",
@@ -272,7 +275,7 @@ export const design = {
   label: "Design graphique",
   title: "Créations graphiques",
   text: "Affiches, visuels et kakémonos : une sélection de mes créations en design graphique.",
-  hint: "Défilez, glissez ou utilisez les flèches · cliquez sur un visuel pour zoomer",
+  hint: "Défilez, glissez (sans fin) ou utilisez les flèches · cliquez sur un visuel pour zoomer",
   hintMobile: "Défilez ou glissez · touchez un visuel pour zoomer",
 } as const;
 

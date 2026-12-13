@@ -32,6 +32,8 @@ import { CreationViewer } from "./creation-viewer";
 const clamp = (v: number, min: number, max: number) =>
   Math.min(max, Math.max(min, v));
 const pad = (n: number) => String(n).padStart(2, "0");
+/** Degrés d'anneau par pixel glissé. */
+const DEG_PER_PX = 0.34;
 
 /** Version allégée (1400 px max) servie dans l'anneau : l'original reste réservé à la visionneuse. */
 const cardSrc = (item: Creation) =>
@@ -85,7 +87,9 @@ type Layout = {
 };
 
 function computeLayout(items: Creation[], w: number, h: number): Layout {
-  const cardHeight = clamp(Math.min(h * 0.55, w * 0.74), 200, 620);
+  // Haut (consigne) et bas (légende) restent libres : l'anneau n'y passe jamais.
+  const reserve = Math.min(380, h * 0.42);
+  const cardHeight = clamp(Math.min(h - reserve, w * 0.74), 200, 620);
   const gap = cardHeight * 0.14;
   const widths = items.map((i) => (cardHeight * i.width) / i.height);
   const circumference = widths.reduce((sum, wd) => sum + wd + gap, 0);
@@ -109,7 +113,8 @@ function ringAngleAt(progress: number, angles: number[]) {
   const pos = clamp(progress, 0, 1) * last;
   const i = Math.min(Math.floor(pos), last - 1);
   const f = pos - i;
-  const eased = f * f * (3 - 2 * f); // smoothstep : ralentit au passage de chaque visuel
+  // Léger ralentissement sur chaque visuel, sans jamais s'arrêter net (pas de zone morte).
+  const eased = 0.55 * f + 0.45 * (f * f * (3 - 2 * f));
   return -(angles[i] + (angles[i + 1] - angles[i]) * eased);
 }
 
@@ -231,7 +236,15 @@ function Ring3D({ onOpen }: { onOpen: (index: number) => void }) {
   const rawRotation = useTransform(scrollYProgress, (p) =>
     layoutRef.current ? ringAngleAt(p, layoutRef.current.angles) : 0,
   );
-  const rotation = useSpring(rawRotation, {
+  /* Tours libres (glisser, flèches, clavier, pavé tactile) : s'ajoutent au défilement.
+     L'anneau est cyclique, donc on peut tourner sans fin, de 11/11 vers 01/11 et inversement.
+     Le défilement de la page, lui, n'est jamais retenu. */
+  const spin = useMotionValue(0);
+  const targetRotation = useTransform(
+    [rawRotation, spin],
+    ([r, s]: number[]) => r + s,
+  );
+  const rotation = useSpring(targetRotation, {
     stiffness: 110,
     damping: 28,
     mass: 0.6,
@@ -267,31 +280,63 @@ function Ring3D({ onOpen }: { onOpen: (index: number) => void }) {
     setActive((prev) => (prev === best ? prev : best));
   });
 
-  /* Défilement de la page jusqu'au visuel i */
-  const scrollMetrics = useCallback(() => {
-    const track = trackRef.current;
-    const stage = stageRef.current;
-    if (!track || !stage) return null;
-    return {
-      top: track.getBoundingClientRect().top + window.scrollY,
-      length: Math.max(1, track.offsetHeight - stage.offsetHeight),
-    };
-  }, [stageRef]);
+  /* Position d'anneau (en degrés) du visuel le plus proche d'un angle donné. */
+  const nearestCardAngle = useCallback((total: number) => {
+    const l = layoutRef.current;
+    if (!l) return total;
+    let best = total;
+    let bestDist = Infinity;
+    for (const a of l.angles) {
+      const candidate = -a + 360 * Math.round((total + a) / 360);
+      const dist = Math.abs(candidate - total);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = candidate;
+      }
+    }
+    return best;
+  }, []);
 
-  const goTo = useCallback(
-    (i: number) => {
-      const m = scrollMetrics();
-      if (!m) return;
-      const index = clamp(i, 0, n - 1);
-      window.scrollTo({
-        top: m.top + (m.length * index) / (n - 1),
-        behavior: "smooth",
-      });
-    },
-    [n, scrollMetrics],
+  const settle = useCallback(
+    (total: number) => spin.set(nearestCardAngle(total) - rawRotation.get()),
+    [nearestCardAngle, rawRotation, spin],
   );
 
-  /* Glisser (souris ou doigt) : déplace la page, donc fait tourner l'anneau.
+  /* Amène le visuel i au premier plan par le chemin le plus court (l'anneau boucle). */
+  const goTo = useCallback(
+    (i: number) => {
+      const l = layoutRef.current;
+      if (!l) return;
+      const a = l.angles[((i % n) + n) % n];
+      const total = rawRotation.get() + spin.get();
+      spin.set(-a + 360 * Math.round((total + a) / 360) - rawRotation.get());
+    },
+    [n, rawRotation, spin],
+  );
+
+  /* Pavé tactile : un balayage horizontal fait tourner l'anneau (le vertical défile la page). */
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    let timer: number | undefined;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      spin.set(spin.get() - e.deltaX * DEG_PER_PX);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(
+        () => settle(rawRotation.get() + spin.get()),
+        140,
+      );
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      window.clearTimeout(timer);
+    };
+  }, [stageRef, spin, rawRotation, settle]);
+
+  /* Glisser (souris ou doigt) : fait tourner l'anneau sans fin, puis aimante sur un visuel.
      La capture du pointeur ne démarre qu'après un vrai mouvement : un simple clic
      reste un clic sur la carte. */
   const drag = useRef<{
@@ -303,14 +348,6 @@ function Ring3D({ onOpen }: { onOpen: (index: number) => void }) {
     velocity: number;
     captured: boolean;
   } | null>(null);
-
-  const scrollPerPixel = useCallback(() => {
-    const m = scrollMetrics();
-    const l = layoutRef.current;
-    if (!m || !l) return 0;
-    const totalDeg = Math.abs(l.angles[l.angles.length - 1]) || 1;
-    return (m.length / totalDeg) * 0.34; // 0,34° d'anneau par pixel glissé
-  }, [scrollMetrics]);
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -347,21 +384,16 @@ function Ring3D({ onOpen }: { onOpen: (index: number) => void }) {
     d.velocity = d.velocity * 0.7 + (delta / dt) * 0.3;
     d.lastX = e.clientX;
     d.lastT = e.timeStamp;
-    window.scrollBy({
-      top: -delta * scrollPerPixel(),
-      behavior: "instant" as ScrollBehavior,
-    });
+    spin.set(spin.get() + delta * DEG_PER_PX);
   };
 
   const endDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     if (d.captured) {
-      // Élan : la page poursuit un peu sa course après le lâcher.
-      window.scrollBy({
-        top: -d.velocity * 260 * scrollPerPixel(),
-        behavior: "smooth",
-      });
+      // Élan, puis aimantation sur le visuel le plus proche.
+      const inertia = clamp(d.velocity * 260 * DEG_PER_PX, -150, 150);
+      settle(rawRotation.get() + spin.get() + inertia);
       setGrabbing(false);
     }
     drag.current = null;
@@ -386,7 +418,7 @@ function Ring3D({ onOpen }: { onOpen: (index: number) => void }) {
     <div
       ref={trackRef}
       className="relative mt-16 md:mt-24"
-      style={{ height: `${100 + n * 30}svh` }}
+      style={{ height: `${100 + n * 26}svh` }}
     >
       <div
         ref={stageRef}
@@ -423,11 +455,11 @@ function Ring3D({ onOpen }: { onOpen: (index: number) => void }) {
             className="absolute inset-0"
             style={{
               perspective: Math.max(1300, layout.radius * 2.3),
-              perspectiveOrigin: "50% 47%",
+              perspectiveOrigin: "50% 50%",
             }}
           >
             <motion.div
-              className="absolute left-1/2 top-[47%] size-0"
+              className="absolute left-1/2 top-1/2 size-0"
               style={{
                 rotateY: ringRotateY,
                 rotateX: ringRotateX,
@@ -455,7 +487,7 @@ function Ring3D({ onOpen }: { onOpen: (index: number) => void }) {
         ) : null}
 
         {/* Légende du visuel au premier plan */}
-        <div className="pointer-events-none absolute bottom-7 left-5 z-10 max-w-[min(70vw,30rem)] md:bottom-10 md:left-10">
+        <div className="pointer-events-none absolute bottom-7 left-5 z-10 max-w-[min(calc(100vw-10rem),26rem)] md:bottom-10 md:left-10">
           <AnimatePresence mode="wait">
             <motion.div
               key={active}
@@ -464,13 +496,13 @@ function Ring3D({ onOpen }: { onOpen: (index: number) => void }) {
               exit={{ opacity: 0, y: -14 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             >
-              <p className="display text-5xl italic leading-none text-accent md:text-7xl">
+              <p className="display text-5xl italic leading-none text-accent md:text-6xl">
                 {pad(active + 1)}
                 <span className="ml-2 text-xl not-italic text-muted md:text-2xl">
                   / {pad(n)}
                 </span>
               </p>
-              <h4 className="display mt-3 text-3xl md:text-5xl">
+              <h4 className="display mt-3 text-3xl md:text-4xl">
                 {creations[active].title}
               </h4>
               <p className="mt-1 text-sm text-muted">
@@ -485,25 +517,23 @@ function Ring3D({ onOpen }: { onOpen: (index: number) => void }) {
           <button
             type="button"
             onClick={() => goTo(active - 1)}
-            disabled={active === 0}
             aria-label="Création précédente"
-            className="grid size-12 place-items-center rounded-full border border-line bg-ink/50 backdrop-blur transition-colors hover:border-paper disabled:opacity-30"
+            className="grid size-12 place-items-center rounded-full border border-line bg-ink/50 backdrop-blur transition-colors hover:border-paper"
           >
             <ArrowLeft aria-hidden="true" className="size-5" />
           </button>
           <button
             type="button"
             onClick={() => goTo(active + 1)}
-            disabled={active === n - 1}
             aria-label="Création suivante"
-            className="grid size-12 place-items-center rounded-full border border-line bg-ink/50 backdrop-blur transition-colors hover:border-paper disabled:opacity-30"
+            className="grid size-12 place-items-center rounded-full border border-line bg-ink/50 backdrop-blur transition-colors hover:border-paper"
           >
             <ArrowRight aria-hidden="true" className="size-5" />
           </button>
         </div>
 
         {/* Repères de progression + consigne */}
-        <div className="pointer-events-none absolute inset-x-0 top-24 z-10 flex flex-col items-center gap-3 px-5 text-center md:top-28">
+        <div className="pointer-events-none absolute inset-x-0 top-[5.25rem] z-10 flex flex-col items-center gap-2.5 px-5 text-center md:top-[5.5rem]">
           <div aria-hidden="true" className="flex items-center gap-1.5">
             {creations.map((c, i) => (
               <span
