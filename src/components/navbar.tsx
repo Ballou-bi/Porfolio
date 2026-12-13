@@ -2,14 +2,24 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useSpring,
+} from "motion/react";
 import { X } from "lucide-react";
 import { nav, site } from "@/data/site";
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>("accueil");
-  const { scrollYProgress } = useScroll();
+  const [scrolled, setScrolled] = useState(false);
+  const { scrollY, scrollYProgress } = useScroll();
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    setScrolled(latest > 24);
+  });
   const progress = useSpring(scrollYProgress, {
     stiffness: 120,
     damping: 28,
@@ -52,15 +62,21 @@ export function Navbar() {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 mix-blend-difference">
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter,border-color] duration-300 ${
+          scrolled
+            ? "border-b border-line bg-ink/85 backdrop-blur-md"
+            : "border-b border-transparent bg-transparent"
+        }`}
+      >
         <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-5 md:px-10">
           <Link
             href="/#accueil"
             aria-label={`${site.name} — retour à l'accueil`}
-            className="font-[family-name:var(--font-display)] text-3xl leading-none text-white"
+            className="font-[family-name:var(--font-display)] text-3xl leading-none text-paper"
           >
             {site.monogram}
-            <span className="text-white/60">.</span>
+            <span className="text-accent">.</span>
           </Link>
 
           <nav aria-label="Navigation principale" className="hidden lg:block">
@@ -72,7 +88,7 @@ export function Navbar() {
                     <Link
                       href={item.href}
                       aria-current={isActive ? "location" : undefined}
-                      className="group relative block py-1 text-sm text-white"
+                      className="group relative block py-1 text-sm text-paper"
                     >
                       <span
                         className={
@@ -85,7 +101,7 @@ export function Navbar() {
                       </span>
                       <span
                         aria-hidden="true"
-                        className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-white transition-transform duration-500 ${
+                        className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-accent transition-transform duration-500 ${
                           isActive
                             ? "scale-x-100"
                             : "scale-x-0 group-hover:scale-x-100"
@@ -103,12 +119,12 @@ export function Navbar() {
             onClick={() => setOpen(true)}
             aria-expanded={open}
             aria-controls="menu-mobile"
-            className="group flex items-center gap-3 text-sm text-white lg:hidden"
+            className="group flex items-center gap-3 text-sm text-paper lg:hidden"
           >
             Menu
             <span aria-hidden="true" className="flex flex-col gap-1.5">
-              <span className="h-px w-7 bg-white transition-all group-hover:w-5" />
-              <span className="h-px w-5 self-end bg-white transition-all group-hover:w-7" />
+              <span className="h-px w-7 bg-paper transition-all group-hover:w-5" />
+              <span className="h-px w-5 self-end bg-paper transition-all group-hover:w-7" />
             </span>
           </button>
         </div>
@@ -116,7 +132,7 @@ export function Navbar() {
         <motion.div
           aria-hidden="true"
           style={{ scaleX: progress }}
-          className="h-px origin-left bg-white"
+          className="h-px origin-left bg-accent"
         />
       </header>
 
