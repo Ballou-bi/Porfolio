@@ -59,9 +59,11 @@ function ProjectCard({ project, priority }: { project: Project; priority: boolea
                 animate={{ scale: 1 }}
                 exit={{ scale: 0 }}
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="-ml-16 -mt-16 grid size-32 place-items-center rounded-full border border-white/50 bg-white/10 text-center text-xs font-medium leading-tight text-white backdrop-blur-md"
+                className="-ml-8 -mt-8 grid size-16 place-items-center rounded-full border border-white/50 bg-white/10 text-center text-[10px] font-medium leading-[1.15] text-white backdrop-blur-md"
               >
-                Voir l&apos;étude
+                Voir
+                <br />
+                l&apos;étude
                 <br />
                 de cas
               </motion.span>
