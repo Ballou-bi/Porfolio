@@ -234,18 +234,18 @@ export function Contact() {
                 <button
                   type="submit"
                   disabled={sending}
-                  className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-accent px-7 py-4 text-sm font-medium tracking-wide text-ink transition-transform duration-300 active:scale-[0.97] disabled:cursor-wait disabled:opacity-70"
+                  className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-accent px-7 py-4 text-sm font-medium tracking-wide text-on-accent transition-transform duration-300 active:scale-[0.97] disabled:cursor-wait disabled:opacity-70"
                 >
                   <span
                     aria-hidden="true"
                     className="absolute inset-0 -translate-x-full rounded-full bg-paper transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0"
                   />
-                  <span className="relative z-10">
+                  <span className="relative z-10 transition-colors duration-300 group-hover:text-ink">
                     {sending ? "Envoi en cours…" : "Envoyer le message"}
                   </span>
                   <ArrowUpRight
                     aria-hidden="true"
-                    className="relative z-10 size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    className="relative z-10 size-4 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
                   />
                 </button>
 

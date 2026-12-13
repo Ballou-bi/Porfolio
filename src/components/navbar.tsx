@@ -11,6 +11,7 @@ import {
 } from "motion/react";
 import { X } from "lucide-react";
 import { nav, site } from "@/data/site";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
@@ -72,61 +73,65 @@ export function Navbar() {
         <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-5 md:px-10">
           <Link
             href="/#accueil"
-            aria-label={`${site.name} — retour à l'accueil`}
+            aria-label={`${site.name} - retour à l'accueil`}
             className="font-[family-name:var(--font-display)] text-3xl leading-none text-paper"
           >
             {site.monogram}
             <span className="text-accent">.</span>
           </Link>
 
-          <nav aria-label="Navigation principale" className="hidden lg:block">
-            <ul className="flex items-center gap-9">
-              {nav.map((item) => {
-                const isActive = active === item.id;
-                return (
-                  <li key={item.id}>
-                    <Link
-                      href={item.href}
-                      aria-current={isActive ? "location" : undefined}
-                      className="group relative block py-1 text-sm text-paper"
-                    >
-                      <span
-                        className={
-                          isActive
-                            ? "opacity-100"
-                            : "opacity-60 transition-opacity group-hover:opacity-100"
-                        }
+          <div className="flex items-center gap-8">
+            <nav aria-label="Navigation principale" className="hidden lg:block">
+              <ul className="flex items-center gap-9">
+                {nav.map((item) => {
+                  const isActive = active === item.id;
+                  return (
+                    <li key={item.id}>
+                      <Link
+                        href={item.href}
+                        aria-current={isActive ? "location" : undefined}
+                        className="group relative block py-1 text-sm text-paper"
                       >
-                        {item.label}
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-accent transition-transform duration-500 ${
-                          isActive
-                            ? "scale-x-100"
-                            : "scale-x-0 group-hover:scale-x-100"
-                        }`}
-                      />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
+                        <span
+                          className={
+                            isActive
+                              ? "opacity-100"
+                              : "opacity-60 transition-opacity group-hover:opacity-100"
+                          }
+                        >
+                          {item.label}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-accent transition-transform duration-500 ${
+                            isActive
+                              ? "scale-x-100"
+                              : "scale-x-0 group-hover:scale-x-100"
+                          }`}
+                        />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
 
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-expanded={open}
-            aria-controls="menu-mobile"
-            className="group flex items-center gap-3 text-sm text-paper lg:hidden"
-          >
-            Menu
-            <span aria-hidden="true" className="flex flex-col gap-1.5">
-              <span className="h-px w-7 bg-paper transition-all group-hover:w-5" />
-              <span className="h-px w-5 self-end bg-paper transition-all group-hover:w-7" />
-            </span>
-          </button>
+            <ThemeToggle />
+
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-expanded={open}
+              aria-controls="menu-mobile"
+              className="group flex items-center gap-3 text-sm text-paper lg:hidden"
+            >
+              Menu
+              <span aria-hidden="true" className="flex flex-col gap-1.5">
+                <span className="h-px w-7 bg-paper transition-all group-hover:w-5" />
+                <span className="h-px w-5 self-end bg-paper transition-all group-hover:w-7" />
+              </span>
+            </button>
+          </div>
         </div>
 
         <motion.div
@@ -181,9 +186,7 @@ export function Navbar() {
                         onClick={() => setOpen(false)}
                         className="display flex items-baseline gap-4 py-1 text-[clamp(2.5rem,12vw,5rem)] transition-colors hover:text-accent"
                       >
-                        <span className="eyebrow !text-accent">
-                          0{i + 1}
-                        </span>
+                        <span className="eyebrow !text-accent">0{i + 1}</span>
                         {item.label}
                       </Link>
                     </motion.div>
@@ -192,7 +195,10 @@ export function Navbar() {
               </ul>
             </nav>
 
-            <p className="eyebrow">{site.name}</p>
+            <div className="flex items-center justify-between gap-4">
+              <p className="eyebrow">{site.name}</p>
+              <ThemeToggle showLabel />
+            </div>
           </motion.div>
         ) : null}
       </AnimatePresence>

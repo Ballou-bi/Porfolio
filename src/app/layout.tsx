@@ -4,6 +4,7 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { Providers } from "@/components/providers";
 import { site } from "@/data/site";
+import { themeInitScript } from "@/lib/theme";
 import { siteUrl } from "@/lib/url";
 import "./globals.css";
 
@@ -62,7 +63,6 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#0c0c0b",
-  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
 };
@@ -71,12 +71,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
+      data-theme="dark"
+      suppressHydrationWarning
       className={`${GeistSans.variable} ${GeistMono.variable} ${display.variable}`}
     >
+      <head>
+        {/* Applique le thème mémorisé AVANT le premier affichage (évite le flash). */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="min-h-dvh">
         <a
           href="#contenu"
-          className="fixed left-4 top-4 z-[70] -translate-y-24 rounded-full bg-accent px-4 py-2 text-sm font-medium text-ink transition-transform focus:translate-y-0"
+          className="fixed left-4 top-4 z-[70] -translate-y-24 rounded-full bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-transform focus:translate-y-0"
         >
           Aller au contenu
         </a>

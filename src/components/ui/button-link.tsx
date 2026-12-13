@@ -15,7 +15,7 @@ const base =
   "group relative inline-flex items-center gap-3 overflow-hidden rounded-full px-6 py-3.5 text-sm font-medium tracking-wide transition-transform duration-300 active:scale-[0.97]";
 
 const variants = {
-  solid: "bg-accent text-ink",
+  solid: "bg-accent text-on-accent",
   outline: "border border-paper/25 text-paper hover:border-paper",
 };
 
@@ -41,17 +41,13 @@ export function ButtonLink({
         className={`absolute inset-0 -translate-x-full rounded-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 ${fill}`}
       />
       <span
-        className={`relative z-10 transition-colors duration-300 ${
-          variant === "outline" ? "group-hover:text-ink" : ""
-        }`}
+        className="relative z-10 transition-colors duration-300 group-hover:text-ink"
       >
         {children}
       </span>
       <ArrowUpRight
         aria-hidden="true"
-        className={`relative z-10 size-4 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
-          variant === "outline" ? "group-hover:text-ink" : ""
-        }`}
+        className="relative z-10 size-4 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
       />
     </>
   );
