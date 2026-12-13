@@ -28,6 +28,7 @@ import { creations, design } from "@/data/site";
 import type { Creation } from "@/data/types";
 import { Reveal } from "@/components/ui/reveal";
 import { CreationViewer } from "./creation-viewer";
+import { DesignDeck } from "./design-deck";
 
 const clamp = (v: number, min: number, max: number) =>
   Math.min(max, Math.max(min, v));
@@ -50,6 +51,21 @@ function usePrefersReducedMotion() {
   return useSyncExternalStore(
     subscribeReduce,
     () => window.matchMedia(REDUCE_QUERY).matches,
+    () => false,
+  );
+}
+
+/* ── Mobile : pile de cartes à la place de l'anneau 3D ── */
+const MOBILE_QUERY = "(max-width: 767px)";
+function subscribeMobile(callback: () => void) {
+  const mq = window.matchMedia(MOBILE_QUERY);
+  mq.addEventListener("change", callback);
+  return () => mq.removeEventListener("change", callback);
+}
+function useIsMobile() {
+  return useSyncExternalStore(
+    subscribeMobile,
+    () => window.matchMedia(MOBILE_QUERY).matches,
     () => false,
   );
 }
@@ -110,6 +126,7 @@ function computeLayout(items: Creation[], w: number, h: number): Layout {
 
 export function DesignCarousel() {
   const reduceMotion = usePrefersReducedMotion();
+  const isMobile = useIsMobile();
   const [open, setOpen] = useState<number | null>(null);
   const close = useCallback(() => setOpen(null), []);
 
@@ -137,6 +154,8 @@ export function DesignCarousel() {
 
       {reduceMotion ? (
         <FlatGallery onOpen={setOpen} />
+      ) : isMobile ? (
+        <DesignDeck onOpen={setOpen} />
       ) : (
         <Ring3D onOpen={setOpen} />
       )}

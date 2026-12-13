@@ -70,6 +70,8 @@ export type Creation = {
   caption: string;
   /** Chemin dans /public/design/ */
   src: string;
+  /** Couleur dominante du visuel : sert de halo derrière la carte (version mobile) */
+  tint: string;
   width: number;
   height: number;
   alt: string;
