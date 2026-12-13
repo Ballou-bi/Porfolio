@@ -15,7 +15,6 @@ import {
   motion,
   useMotionValue,
   useMotionValueEvent,
-  useScroll,
   useSpring,
   useTransform,
   type MotionValue,
@@ -105,19 +104,10 @@ export function DesignDeck({ onOpen }: { onOpen: (index: number) => void }) {
     };
   }, [size.w, size.h]);
 
-  /* Position de la pile = choix de l'utilisateur (glisser, flèches) + étapes données par le défilement.
-     Le défilement fait « tourner » quelques cartes pendant que le cadre traverse l'écran,
-     sans jamais épingler ni retenir la page. */
-  const { scrollYProgress } = useScroll({
-    target: frameRef,
-    offset: ["start end", "end start"],
-  });
+  /* Position de la pile : uniquement le toucher, le glisser, les flèches et le clavier.
+     Le défilement de la page n'a aucun effet sur les cartes. */
   const base = useMotionValue(0);
-  const scrollStep = useTransform(scrollYProgress, (p) =>
-    Math.round((p - 0.5) * 5),
-  );
-  const target = useTransform([base, scrollStep], ([b, s]: number[]) => b + s);
-  const pos = useSpring(target, { stiffness: 170, damping: 26, mass: 0.8 });
+  const pos = useSpring(base, { stiffness: 170, damping: 26, mass: 0.8 });
 
   useMotionValueEvent(pos, "change", (p) => {
     const i = ((Math.round(p) % n) + n) % n;
