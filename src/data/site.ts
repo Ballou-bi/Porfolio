@@ -276,7 +276,7 @@ export const design = {
   title: "Créations graphiques",
   text: "Affiches, visuels et kakémonos : une sélection de mes créations en design graphique.",
   hint: "Défilez, glissez (sans fin) ou utilisez les flèches · cliquez sur un visuel pour zoomer",
-  hintMobile: "Défilez ou glissez · touchez un visuel pour zoomer",
+  hintMobile: "Glissez ou touchez les flèches · touchez un visuel pour zoomer",
 } as const;
 
 /**
