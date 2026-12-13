@@ -9,7 +9,20 @@ export const themeColors: Record<Theme, string> = {
 };
 
 /**
- * Script exécuté dans <head> avant l'hydratation.
- * Thème par défaut : sombre. Si le visiteur a déjà choisi « éclairé », il est restauré.
+ * Script exécuté dans <head> avant l'hydratation (donc sans flash).
+ *
+ * Ordre de priorité :
+ *   1. le choix explicite du visiteur (bouton soleil/lune), mémorisé dans localStorage ;
+ *   2. sinon, le réglage de l'appareil (prefers-color-scheme), suivi en direct s'il change ;
+ *   3. sinon (réglage indisponible), le thème sombre.
  */
-export const themeInitScript = `(function(){try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(t==="light"||t==="dark"){document.documentElement.setAttribute("data-theme",t);if(t==="light"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","${themeColors.light}");}}}catch(e){}})();`;
+export const themeInitScript = `(function(){
+var d=document.documentElement,K=${JSON.stringify(THEME_STORAGE_KEY)},C=${JSON.stringify(themeColors)};
+function stored(){try{var t=localStorage.getItem(K);return t==="light"||t==="dark"?t:null}catch(e){return null}}
+var mq=window.matchMedia?window.matchMedia("(prefers-color-scheme: light)"):null;
+function sys(){return mq&&mq.matches?"light":"dark"}
+function apply(t){d.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",C[t])}
+apply(stored()||sys());
+document.addEventListener("DOMContentLoaded",function(){apply(d.getAttribute("data-theme"))});
+if(mq){var h=function(){if(!stored())apply(sys())};if(mq.addEventListener)mq.addEventListener("change",h);else if(mq.addListener)mq.addListener(h)}
+})();`;
