@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { site } from "@/data/site";
 
-export const alt = `${site.name} — ${site.heroRole}`;
+export const alt = `${site.name} - Portfolio - ${site.heroRole}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

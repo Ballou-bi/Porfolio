@@ -23,11 +23,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!project) return {};
 
   return {
-    title: `${project.title} — ${project.subtitle}`,
+    title: `${project.title} - ${project.subtitle}`,
     description: project.summary,
     alternates: { canonical: `/projets/${project.slug}` },
     openGraph: {
-      title: `${project.title} — ${project.subtitle}`,
+      title: `${project.title} - ${project.subtitle}`,
       description: project.summary,
       url: `/projets/${project.slug}`,
       type: "article",

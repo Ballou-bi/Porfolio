@@ -27,11 +27,11 @@ const display = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${site.name} — ${site.heroRole}`,
-    template: `%s — ${site.name}`,
+    default: `${site.name} - Portfolio - ${site.heroRole}`,
+    template: `%s - ${site.name}`,
   },
   description: site.description,
-  applicationName: `${site.name} — Portfolio`,
+  applicationName: `${site.name} - Portfolio`,
   authors: [{ name: site.name }],
   creator: site.name,
   keywords: [
@@ -47,14 +47,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: site.locale,
-    siteName: `${site.name} — Portfolio`,
-    title: `${site.name} — ${site.heroRole}`,
+    siteName: `${site.name} - Portfolio`,
+    title: `${site.name} - Portfolio - ${site.heroRole}`,
     description: site.tagline,
     url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${site.name} — ${site.heroRole}`,
+    title: `${site.name} - Portfolio - ${site.heroRole}`,
     description: site.tagline,
   },
   alternates: { canonical: "/" },
