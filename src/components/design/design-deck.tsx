@@ -73,7 +73,13 @@ function slotAt(d: number): Slot {
   };
 }
 
-export function DesignDeck({ onOpen }: { onOpen: (index: number) => void }) {
+export function DesignDeck({
+  onOpen,
+  viewerOpen,
+}: {
+  onOpen: (index: number) => void;
+  viewerOpen: boolean;
+}) {
   const n = creations.length;
   const frameRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -195,7 +201,7 @@ export function DesignDeck({ onOpen }: { onOpen: (index: number) => void }) {
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         onKeyDown={onKeyDown}
-        className={`relative h-[min(78svh,40rem)] min-h-[30rem] select-none overflow-hidden rounded-[6px] border border-line bg-ink-2/40 ${
+        className={`relative isolate h-[min(78svh,40rem)] min-h-[30rem] select-none overflow-hidden rounded-[6px] border border-line bg-ink-2/40 ${
           grabbing ? "cursor-grabbing" : ""
         }`}
         style={{ touchAction: "pan-y" }}
@@ -229,7 +235,7 @@ export function DesignDeck({ onOpen }: { onOpen: (index: number) => void }) {
               />
             ))}
           </div>
-          <p className="eyebrow">{design.hintMobile}</p>
+          {viewerOpen ? null : <p className="eyebrow">{design.hintMobile}</p>}
         </div>
 
         {/* Légende */}

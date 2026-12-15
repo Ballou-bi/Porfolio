@@ -155,9 +155,9 @@ export function DesignCarousel() {
       {reduceMotion ? (
         <FlatGallery onOpen={setOpen} />
       ) : isMobile ? (
-        <DesignDeck onOpen={setOpen} />
+        <DesignDeck onOpen={setOpen} viewerOpen={open !== null} />
       ) : (
-        <Ring3D onOpen={setOpen} />
+        <Ring3D onOpen={setOpen} viewerOpen={open !== null} />
       )}
 
       <CreationViewer
@@ -210,7 +210,13 @@ function FlatGallery({ onOpen }: { onOpen: (index: number) => void }) {
 }
 
 /* ── Carrousel 3D ── */
-function Ring3D({ onOpen }: { onOpen: (index: number) => void }) {
+function Ring3D({
+  onOpen,
+  viewerOpen,
+}: {
+  onOpen: (index: number) => void;
+  viewerOpen: boolean;
+}) {
   const n = creations.length;
   const trackRef = useRef<HTMLDivElement>(null);
   const [stageRef, size] = useElementSize<HTMLDivElement>();
@@ -435,7 +441,7 @@ function Ring3D({ onOpen }: { onOpen: (index: number) => void }) {
         onPointerCancel={endDrag}
         onPointerLeave={onPointerLeave}
         onKeyDown={onKeyDown}
-        className={`relative h-[min(76svh,44rem)] min-h-[30rem] select-none overflow-hidden rounded-[6px] border border-line bg-ink-2/40 ${
+        className={`relative isolate h-[min(76svh,44rem)] min-h-[30rem] select-none overflow-hidden rounded-[6px] border border-line bg-ink-2/40 ${
           grabbing ? "cursor-grabbing" : "cursor-grab"
         }`}
         style={{ touchAction: "pan-y" }}
@@ -548,8 +554,12 @@ function Ring3D({ onOpen }: { onOpen: (index: number) => void }) {
               />
             ))}
           </div>
-          <p className="eyebrow hidden sm:block">{design.hint}</p>
-          <p className="eyebrow sm:hidden">{design.hintMobile}</p>
+          {viewerOpen ? null : (
+            <>
+              <p className="eyebrow hidden sm:block">{design.hint}</p>
+              <p className="eyebrow sm:hidden">{design.hintMobile}</p>
+            </>
+          )}
         </div>
       </div>
     </div>
